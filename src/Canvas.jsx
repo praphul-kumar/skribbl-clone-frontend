@@ -120,94 +120,108 @@ function Canvas({ socket, roomId, username }) {
   };
 
   return (
-    <div style={{ display: "flex", gap: 20 }}>
-      {/* Canvas Section */}
-      <div>
+    <div className="game-section">
+      <div className="game-header">
+        <div className="gh-item">
+          <h3 className="hg-label">
+            Room ID: <span className="hg-value">{roomId}</span>
+          </h3>
+        </div>
         {currentWord && (
-          <h2>
-            Word: <span>{currentWord}</span>
-          </h2>
+          <div className="gh-item">
+            <h3 className="hg-label">
+              Word: <span className="hg-value">{currentWord}</span>
+            </h3>
+          </div>
         )}
+        <div className="gh-item">
+          <h3 className="hg-label">
+            Timer: <span className="hg-value">{timer}</span>
+          </h3>
+        </div>
+      </div>
 
+      {/* Canvas Section */}
+      <div className="game-board">
         {isDrawer && wordOptions.length > 0 && (
-          <div>
-            <h3>Select a Word:</h3>
-            {wordOptions.map((word, index) => (
-              <button
-                key={index}
-                onClick={() =>
-                  socket.emit("select-word", {
-                    roomId,
-                    word,
-                  })
-                }
-                style={{ marginRight: 10 }}
-              >
-                {word}
-              </button>
-            ))}
+          <div className="word-overlay">
+            <h3 className="word-title">Choose a Word</h3>
+            <div className="word-group">
+              {wordOptions.map((word, index) => (
+                <button
+                  key={index}
+                  onClick={() =>
+                    socket.emit("select-word", {
+                      roomId,
+                      word,
+                    })
+                  }
+                  className="word-btn"
+                  style={{ marginInline: 20 }}
+                >
+                  {word}
+                </button>
+              ))}
+            </div>
           </div>
         )}
 
-        <h2>⏳ Time Left: {timer}</h2>
-
-        <h3>{isDrawer ? "🎨 You are the Drawer" : "👀 You are Guessing"}</h3>
-
-        <h3>🏆 Scoreboard</h3>
-        <div style={{ marginBottom: 20 }}>
-          {players.map((player) => (
-            <div key={player.socketId}>
-              {player.username} — {player.score} pts
-            </div>
-          ))}
+        <div className="score-section">
+          <h3 className="title">🏆 Scoreboard</h3>
+          <div className="players-list">
+            {players.map((player) => (
+              <div key={player.socketId} className="player-item">
+                <span className="player-name">{player.username}</span>
+                <span className="player-points">{player.score}</span>
+              </div>
+            ))}
+          </div>
         </div>
 
-        <canvas
-          ref={canvasRef}
-          style={{
-            border: "1px solid black",
-            cursor: isDrawer && currentWord ? "crosshair" : "not-allowed",
-            opacity: isDrawer ? 1 : 0.7,
-          }}
-          onMouseDown={startDrawing}
-          onMouseUp={stopDrawing}
-          onMouseMove={draw}
-        />
+        <div className="canvas-section">
+          <h3 className="title">
+            {isDrawer ? "🎨 You are the Drawer" : "👀 You are Guessing"}
+          </h3>
+          <canvas
+            ref={canvasRef}
+            style={{
+              cursor: isDrawer && currentWord ? "crosshair" : "not-allowed",
+              opacity: isDrawer ? 1 : 0.7,
+            }}
+            className="canvas"
+            onMouseDown={startDrawing}
+            onMouseUp={stopDrawing}
+            onMouseMove={draw}
+          />
 
-        {isDrawer && (
-          <button onClick={() => socket.emit("clear-canvas", roomId)}>
-            Clear
-          </button>
-        )}
-      </div>
-
-      {/* Chat Section */}
-      <div style={{ width: 300 }}>
-        <h3>💬 Chat</h3>
-
-        <div
-          style={{
-            height: 400,
-            overflowY: "auto",
-            border: "1px solid gray",
-            padding: 10,
-          }}
-        >
-          {messages.map((msg, index) => (
-            <div key={index}>
-              <strong>{msg.username}:</strong> {msg.message}
-            </div>
-          ))}
+          {isDrawer && (
+            <button onClick={() => socket.emit("clear-canvas", roomId)}>
+              Clear
+            </button>
+          )}
         </div>
 
-        <input
-          value={chatInput}
-          onChange={(e) => setChatInput(e.target.value)}
-          placeholder="Type message..."
-          style={{ width: "70%" }}
-        />
+        {/* Chat Section */}
+        <div className="chat-section">
+          <h3 className="title">💬 Chat</h3>
 
-        <button onClick={sendMessage}>Send</button>
+          <div className="chat-wrapper">
+            {messages.map((msg, index) => (
+              <div key={index} className="chat-item">
+                <span>{msg.username}:</span> {msg.message}
+              </div>
+            ))}
+          </div>
+
+          <input
+            value={chatInput}
+            onChange={(e) => setChatInput(e.target.value)}
+            placeholder="Type message..."
+            style={{ width: "70%" }}
+          />
+
+          <button onClick={sendMessage}>Send</button>
+        </div>
       </div>
     </div>
   );

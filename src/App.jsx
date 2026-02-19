@@ -1,6 +1,7 @@
 import { useState, useEffect } from "react";
 import io from "socket.io-client";
 import Canvas from "./Canvas";
+import logo from "./assets/imgs/logo.gif";
 
 const socket = io("http://192.168.100.148:5000");
 
@@ -58,56 +59,34 @@ function App() {
 
   if (!joined) {
     return (
-      <div style={{ padding: 40 }}>
-        <h2>🎨 Skribble Clone</h2>
+      <div className="home-section">
+        <img src={logo} alt="Skribbl" className="app-logo" />
 
-        <input
-          placeholder="Username"
-          value={username}
-          onChange={(e) => setUsername(e.target.value)}
-        />
+        <div className="game-creator">
+          <input
+            placeholder="Username"
+            value={username}
+            onChange={(e) => setUsername(e.target.value)}
+          />
 
-        <br /><br />
+          <button onClick={createRoom} className="btn create-btn">Create Room</button>
 
-        <button onClick={createRoom}>
-          Create Room
-        </button>
+          <input
+            placeholder="Enter Room ID to Join"
+            value={joinRoomId}
+            onChange={(e) => setJoinRoomId(e.target.value)}
+          />
 
-        <hr style={{ margin: "20px 0" }} />
+          <button onClick={joinRoom} className="btn join-btn">Join Room</button>
+        </div>
 
-        <input
-          placeholder="Enter Room ID to Join"
-          value={joinRoomId}
-          onChange={(e) => setJoinRoomId(e.target.value)}
-        />
-
-        <br /><br />
-
-        <button onClick={joinRoom}>
-          Join Room
-        </button>
-
-        {error && (
-          <p style={{ color: "red", marginTop: 20 }}>
-            {error}
-          </p>
-        )}
+        {error && <p style={{ color: "red", marginTop: 20 }}>{error}</p>}
       </div>
     );
   }
 
   return (
-    <div>
-      <p>
-        Room ID: <b>{roomId}</b>
-      </p>
-
-      <Canvas
-        socket={socket}
-        roomId={roomId}
-        username={username}
-      />
-    </div>
+    <Canvas socket={socket} roomId={roomId} username={username} />
   );
 }
 
